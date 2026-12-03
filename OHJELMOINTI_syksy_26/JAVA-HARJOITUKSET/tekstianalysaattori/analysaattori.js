@@ -1,65 +1,72 @@
 // Muuttujat
-const analysoitavaTeksti = document.querySelector("#analysoitava-teksti");
-const analyysiNappi = document.querySelector("#analyysi-nappi");
+    const analysoitavaTeksti = document.querySelector("#analysoitava-teksti");
+    const analyysiNappi = document.querySelector("#analyysi-nappi");
 
-const merkkienMaara = document.querySelector("#merkkien-maara");
-const sanojenMaara = document.querySelector("#sanojen-maara");
-const loytyykoSana = document.querySelector("#loytyyko-sana");
-const upperCased = document.querySelector("#upper-case");
-const lowerCased = document.querySelector("#lower-case");
-const ensimmaisetMerkit = document.querySelector("#ensimmaiset-merkit");
+    const merkkienMaara = document.querySelector("#merkkien-maara");
+    const sanojenMaara = document.querySelector("#sanojen-maara");
+    const loytyykoSana = document.querySelector("#loytyyko-sana");
+    const upperCased = document.querySelector("#upper-case");
+    const lowerCased = document.querySelector("#lower-case");
+    const ensimmaisetMerkit = document.querySelector("#ensimmaiset-merkit");
 
- //URL slug
-const urlOtsikko = 'Tämä on yksinkertainen tekstianalysaatio harjoitus';
-const slug = urlOtsikko.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, "-");
-console.log(`URL slug: ${slug}`);
+//URL slug
+    const urlOtsikko = 'Tämä on yksinkertainen tekstianalysaatio harjoitus';
+    const slug = urlOtsikko.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, "-");
+    console.log(`URL slug: ${slug}`);
 
-//Kuuntelijat:
-analyysiNappi.disabled = true;
-let kayttajaHavaittu = false;
 
-analysoitavaTeksti.addEventListener('input', () => {
-    kayttajaHavaittu = true;
-    analyysiNappi.disabled = false; 
-    console.log('Käyttäjä havaittu testikentässä!');
-}); 
-analyysiNappi.addEventListener('click', () => {
-    if(kayttajaHavaittu === true) { 
-        const tulos = siivottuTeksti();
-    
-            if(tulos === undefined) {
-                return;
-            }
+//Kuuntelijat
+    analyysiNappi.disabled = true;
+    let kayttajaHavaittu = false;
 
-        const tekstiVersioYksi = tulos.ilmanValilyonteja;
-        const tekstiVersioKaksi = tulos.ilmanMerkkeja;
+    analysoitavaTeksti.addEventListener('input', () => {
+        kayttajaHavaittu = true;
+        analyysiNappi.disabled = false; 
+        console.log('Käyttäjä havaittu testikentässä!');
+    }); 
 
-        //Käyttäjälle
-        merkkienMaara.textContent = tekstiVersioYksi.length;
-        lowerCased.textContent = tekstiVersioYksi.toLowerCase();
-        upperCased.textContent = tekstiVersioYksi.toUpperCase();
-    }
-});
+    analyysiNappi.addEventListener('click', () => {
+        if(kayttajaHavaittu === true) { 
+
+            const tulos = siivottuTeksti();
+        
+                if(tulos === undefined) {
+                    return;
+                }
+
+            const tekstiVersioYksi = tulos.tasatutValilyonnit;
+            //const tekstiVersioKaksi = tulos.ilmanMerkkeja;
+
+            const analyysinTulos = analyysi(tulos);
+
+            //Käyttäjälle
+            merkkienMaara.textContent = tekstiVersioYksi.length;
+            sanojenMaara.textContent = tulos.taulukkoSanoista.length;
+            loytyykoSana.textContent = `${analyysinTulos.viesti} ${analyysinTulos.lista} ${analyysinTulos.esiintyminen}`;
+            upperCased.textContent = tekstiVersioYksi.toUpperCase();
+            lowerCased.textContent = tekstiVersioYksi.toLowerCase();
+            ensimmaisetMerkit.textContent = analyysinTulos.merkkienMaara;
+        }
+    });
 
 
 //Syötteen haku
-function haetaanSyote () {
-    const teksti = analysoitavaTeksti.value;
+    function haetaanSyote () {
+        const teksti = analysoitavaTeksti.value;
 
-    if(teksti.trim().length === 0) { 
-        alert('Syötä analysoitava teksti!');
-        return; 
-    }
-    else { 
-        console.log('Analyysi aloitettu!');
-        return teksti;
-    }
-};
+        if(teksti.trim().length === 0) { 
+            alert('Syötä analysoitava teksti!');
+            return; 
+        }
+        else { 
+            console.log('Analyysi aloitettu!');
+            return teksti;
+        }
+    };
 
     
 //Syötteen siivous
-const siivottuTeksti =
-    function siivotaan () {
+    const siivottuTeksti = function siivotaan () {
         const syote = haetaanSyote();
 
             if(syote === undefined) {
@@ -68,77 +75,79 @@ const siivottuTeksti =
 
             const siivottuTekstiValilyonnit = function poistetaanValilyonnit () {
                 const valilyonnitTasattu = syote.trim().replace(/\s+/g, " ");
-                console.log(`Syötteestä poistettu välilyönnit alusta ja lopusta sekä jokainen yli yhden välilyönnin kohta korvataan vain yhdellä välilyönnillä. TULOS: ${valilyonnitTasattu}`);  
+                console.log(`Välilyönnit käsitelty: ${valilyonnitTasattu}`);  
                 return valilyonnitTasattu;
             };
             const siivottuTekstiMerkit = function poistetaanMerkit () {
-                const tekstiIlmanValilyontejaTaiMerkkeja = syote.replace(/[.,!?;:]/g, '').trim(); //.replace(haettava, korvaava); Metodien ketjuttaminen
-                console.log(`Syötteestä poistettu [.;!?;:] merkit ja poistettu alusta ja lopusta välilyönnit. TULOS: ${tekstiIlmanValilyontejaTaiMerkkeja}`);
+                const tekstiIlmanValilyontejaTaiMerkkeja = syote.replace(/[.,!?;:]/g, ' ').trim(); //.replace(haettava, korvaava); Metodien ketjuttaminen
+                console.log(`Merkit poistettu: ${tekstiIlmanValilyontejaTaiMerkkeja}`);
                 return tekstiIlmanValilyontejaTaiMerkkeja;
             };
-    return {
-        ilmanValilyonteja: siivottuTekstiValilyonnit(), 
-        ilmanMerkkeja: siivottuTekstiMerkit()
-    }
-};
+
+            const tasatutValilyonnit = siivottuTekstiValilyonnit();
+            const ilmanMerkkeja = siivottuTekstiMerkit();
+            const taulukkoSanoista = ilmanMerkkeja.toLowerCase().split(/\s+/).filter(sana => sana.length > 0);
+                console.log(`Taulukko sanoista -- Sanojen määrä: ${taulukkoSanoista.length} ja sisältö: ${taulukkoSanoista}`); 
+
+        return { // Objektin palauttaminen.
+            tasatutValilyonnit: tasatutValilyonnit,
+            ilmanMerkkeja: ilmanMerkkeja,
+            taulukkoSanoista: taulukkoSanoista
+        } 
+    };
     
 
-/*
+//Sanojen esiintyminen ja analyysi
+    const analyysi = function analysoidaan (syote) { // syote = tulos, joka on objektina palautettu siivottuTeksti() funktiosta.
+        
+        //Mainitut sanat
+            const haettavatSanat = ['onnellinen', 'surullinen', 'tyytyväinen', 'ärtynyt', 'neutraali'];
+            const loytyneetSanat = [];
 
-    //taulukoksi
-    const taulukkoSanoista = tekstiIlmanValilyontejaTaiMerkkeja.split(/\s+/); // säännöllinen lauseke (Regular Expression)
-    sanojenMaara.textContent = taulukkoSanoista.length 
-    console.log(`Taulukko sanoista (aka. sanojen määrä): ${taulukkoSanoista}`); 
+            for (const sana of syote.taulukkoSanoista) {
+                if (haettavatSanat.includes(sana)) { // Huomaamaton haku kun includes:in tarkkuus kirjainkoossa ohitetaan .toLowerCase tai .toUpperCase
+                    loytyneetSanat.push(sana);
+                    console.log(`Osuma: ${sana}`);    
+                } 
+                else {
+                console.log(`Ei osumaa: ${sana}`);
+                }
+            } 
 
-    const taulukkoSanoistaLowerCase = taulukkoSanoista.map(sana => sana.toLowerCase());
-    const taulukkoSanoistaUpperCase = taulukkoSanoista.map(sana => sana.toUpperCase());
+        //Ensimmäiset 20 merkkiä
+            const merkit = syote.tasatutValilyonnit.slice(0, 20);
 
+        //Sanojen esiintymismäärä
+            const sana = 'Onnellinen';
+            const loytyneetSanatMaara = [];
 
-    //includes
-    const haettavatSanat = ['onnellinen', 'surullinen', 'tyytyväinen', 'ärtynyt', 'neutraali'];
+            for(const haettavaSana of syote.taulukkoSanoista) {
+                if(haettavaSana.toLowerCase() === sana.toLowerCase()) {
+                    loytyneetSanatMaara.push(haettavaSana);
+                }
+            };
 
-    function etsi () {
-        for (const sana of taulukkoSanoista) {
-            if (haettavatSanat.includes(sana.toLowerCase())) { // Huomaamaton haku kun includes:in tarkkuus kirjainkoossa ohitetaan .toLowerCase tai .toUpperCase
-                loytyykoSana.textContent = sana;
-                console.log('löytyy maininta mielialasta');
-                return;
+            if(loytyneetSanatMaara.length === 0) {
+                console.log(`Etsittävää sanaa: ${sana} ei löytynyt`);
+            } else {
+                console.log(`${sana} on haettu ja löytynyt!`);
             }
-        }
-        loytyykoSana.textContent = '-';
-        console.log('ei löydy mainintaa mielialasta.');
-    }
-    etsi();
+            
+            let summa = 0;
+            for(let i = 0; i <= loytyneetSanatMaara.length -1; i = i + 1) {
+                summa += 1;
+            };
+            console.log(`Onnelisuus mainittiin: ${summa} kertaa!`);
 
-    //ensimmäiset 20 merkkiä...
-    const merkit = siivottuTeksti.slice(0, 20);
-    ensimmaisetMerkit.textContent = `${merkit}...`;
-    console.log(`ensimmäiset 20 merkkiä ovat: ${merkit}`);
-
-   
-
-    //SANOJEN ESIINTYMINEN
-    const sana = 'Onnellinen';
-    const loytyneetSanat = [];
-
-    for(const haettavaSana of taulukkoSanoista) {
-        if(haettavaSana.toLowerCase() === sana.toLowerCase()) {
-            loytyneetSanat.push(haettavaSana);
-        }
+        return {
+            loytyneetSanat: loytyneetSanat.length > 0,
+            mainitutSanat: loytyneetSanat, 
+            viesti: loytyneetSanat.length > 0 ? `Mainitsit etsityn sanan/sanat!` : `Et maininnut etsittyä sanaa!`, 
+            lista: loytyneetSanat.length > 0 ? `Mainitut sanat: ${loytyneetSanat.join(', ')}.` : `---`,
+            esiintyminen: loytyneetSanat.length > 0 ? `Mainittuja sanoja oli tekstissä yhteensä: ${loytyneetSanat.length}.` : ``,
+            merkkienMaara: syote.tasatutValilyonnit.length > 20 ? `${merkit}...` : `${merkit}`
+        }; 
     };
-    if(loytyneetSanat.length === 0) {
-        console.log(`Etsittävää sanaa: ${sana} ei löytynyt`);
-    } 
-    else(console.log(`${sana} on haettu ja löytynyt!`));
-    
-    let summa = 0;
-    for(let i = 0; i <= loytyneetSanat.length -1; i = i + 1) {
-        summa += 1;
-    };
-    console.log(`Onnelisuus mainittiin: ${summa} kertaa!`);
-    */
-
-
 
 
 
