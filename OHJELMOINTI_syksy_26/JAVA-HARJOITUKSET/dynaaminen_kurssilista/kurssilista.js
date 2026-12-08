@@ -1,36 +1,98 @@
-const taulukko = [
-    {nimi: "Talousmatematiikka",
+const kurssit = [
+    {id: 1,
+    nimi: "Talousmatematiikka",
     taso: "peruskurssi",
-    kesto: 5 + " viikkoa",
+    kesto: 5,
+    hinta: 100, 
     aktiivisuus: true},
 
-    {nimi: "Talousmatematiikan jatkokurssi",
+    {id: 2,
+    nimi: "Talousmatematiikan jatkokurssi",
     taso: "syventävä kurssi",
-    kesto: 5 + " viikkoa",
+    kesto: 5,
+    hinta: 150,
     aktiivisuus: false},
 
-    {nimi: "Fysiikan perusteet",
+    {id: 3,
+    nimi: "Fysiikan perusteet",
     taso: "peruskurssi",
-    kesto: 6 + " viikkoa",
+    kesto: 6,
+    hinta: 120,
+    aktiivisuus: true},
+
+    {id: 4,
+    nimi: "Fysiikan jatkokurssi",
+    taso: "syventävä kurssi",
+    kesto: 6,
+    hinta: 170,
     aktiivisuus: false},
 
-    {nimi: "Fysiikan jatkokurssi",
-    taso: "syventävä kurssi",
-    kesto: 6 + " viikkoa",
+    {id: 5,
+    nimi: "Filosofian perusteet",
+    taso: "peruskurssi",
+    kesto: 12,
+    hinta: 200,
     aktiivisuus: true},
 
-    {nimi: "Filosofian perusteet",
+    {id: 6,
+    nimi: "Yhteiskuntafilosofian perusteet",
     taso: "peruskurssi",
-    kesto: 12 + " viikkoa",
-    aktiivisuus: true},
-
-    {nimi: "Yhteiskuntafilosofian perusteet",
-    taso: "peruskurssi",
-    kesto: 5 + " viikkoa",
+    kesto: 5,
+    hinta: 100,
     aktiivisuus: false}
 ];
 
-const kurssiNimet = taulukko.map (kurssi => kurssi.nimi);
+/*kurssit.push(
+    {id: 7,
+    nimi: "Uusi kurssi",
+    taso: "peruskurssi",
+    kesto: 5,
+    hinta: 100,
+    aktiivisuus: true}
+);*/ //TOIMII
+
+const kurssiLista = document.querySelector("#grid-container");
+
+for(const kurssi of kurssit) {
+    const artikkeli = document.createElement("article");
+        kurssiLista.append(artikkeli);
+        artikkeli.dataset.courseId = kurssi.id; //Tarkoittaa HTML:ssä data-course-id
+        console.log(artikkeli.dataset.courseId);
+    const kurssiNimi = document.createElement("h2");
+        kurssiNimi.textContent = kurssi.nimi;
+    const kurssiAihe = document.createElement("p");
+        kurssiAihe.textContent = kurssi.taso + ". Kesto: " + kurssi.kesto + " viikkoa. Hinta: " + kurssi.hinta + " €.";
+    artikkeli.append(kurssiNimi);
+    artikkeli.append(kurssiAihe);
+
+    const varausNappi = document.createElement("button");
+        if(kurssi.aktiivisuus === true) {
+            varausNappi.classList.add("active")
+            varausNappi.textContent = "Varaa kurssi";
+        } else {
+            varausNappi.classList.add("inactive")
+            varausNappi.textContent = "Kurssi ei ole aktiivinen";
+        }
+    artikkeli.append(varausNappi);
+};
+
+
+//VANHA YRITYS
+/*let i = 0;
+
+for (const kurssi of kurssit) {
+    if (kurssi.aktiivisuus === true) {
+        varausNappi[i].textContent = "Varaa kurssi";
+        varausNappi[i].classList.add("active");
+        kurssiLista[i].classList.add("active");
+    } else {
+        varausNappi[i].textContent = "Kurssi ei ole aktiivinen";
+        varausNappi[i].classList.add("inactive");
+        kurssiLista[i].classList.add("inactive");
+    }
+    i = i + 1;*/
+
+/*const kurssiNimet = taulukko.map (kurssi => kurssi.nimi);
 const kurssiTaso = taulukko.map (kurssi => kurssi.taso);
 const kurssiKesto = taulukko.map (kurssi => kurssi.kesto);
 const kurssiAktiivisuus = taulukko.map (kurssi => kurssi.aktiivisuus);
@@ -93,4 +155,4 @@ for (const kurssi of taulukko) {
         kurssiLista[i].classList.add("inactive");
     }
     i = i + 1;
-}
+}*/
